@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMI Calculator — LoanLedger</title>
+<meta name="description" content="Work out your monthly loan EMI instantly. Free EMI calculator by Shruti Khanduja.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2541;
+    --ink-soft:#4a5374;
+    --paper:#f5f0e6;
+    --paper-card:#fbf8f1;
+    --paper-dark:#ece3cf;
+    --gold:#b8852f;
+    --teal:#2f6f66;
+    --rust:#b5533c;
+    --line:#d8cfb8;
+    --radius:14px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.5;
+    min-height:100vh;
+  }
+
+  a{color:inherit;}
+  :focus-visible{outline:2px solid var(--gold); outline-offset:3px;}
+
+  .page{
+    max-width:1080px;
+    margin:0 auto;
+    padding:28px 24px 48px;
+  }
+
+  /* Top bar */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+    margin-bottom:36px;
+  }
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    font-family:'Fraunces', serif;
+    font-size:22px;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  .brand-mark{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:34px;height:34px;
+    border-radius:50%;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:16px;
+  }
+  .brand-name em{font-style:normal;color:var(--gold);}
+
+  .dh-button{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 18px;
+    background:var(--ink);
+    color:var(--paper);
+    text-decoration:none;
+    border-radius:999px;
+    font-size:14px;
+    font-weight:500;
+    letter-spacing:0.01em;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .dh-button:hover{background:var(--gold); transform:translateY(-1px);}
+
+  /* Layout */
+  .layout{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:40px;
+    align-items:start;
+  }
+  @media (max-width:760px){
+    .layout{grid-template-columns:1fr; gap:28px;}
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--teal);
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:clamp(28px, 4vw, 38px);
+    line-height:1.12;
+    letter-spacing:-0.01em;
+    margin:0 0 12px;
+  }
+  .sub{
+    color:var(--ink-soft);
+    font-size:15px;
+    max-width:42ch;
+    margin:0 0 32px;
+  }
+
+  /* Fields */
+  .field{margin-bottom:26px;}
+  .field-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:8px;
+  }
+  .field-head label{
+    font-size:14px;
+    font-weight:500;
+    color:var(--ink);
+  }
+  .field-value{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    font-weight:500;
+    color:var(--gold);
+  }
+  input[type="range"]{
+    -webkit-appearance:none;
+    width:100%;
+    height:4px;
+    border-radius:2px;
+    background:var(--line);
+    margin-bottom:10px;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:18px;height:18px;
+    border-radius:50%;
+    background:var(--ink);
+    border:3px solid var(--paper-card);
+    box-shadow:0 0 0 1px var(--line);
+    cursor:pointer;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:18px;height:18px;
+    border-radius:50%;
+    background:var(--ink);
+    border:3px solid var(--paper-card);
+    box-shadow:0 0 0 1px var(--line);
+    cursor:pointer;
+  }
+  input[type="number"]{
+    width:100%;
+    padding:9px 12px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--paper-card);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    color:var(--ink);
+  }
+
+  /* Receipt */
+  .receipt-panel{display:flex; justify-content:center;}
+  .receipt{
+    position:relative;
+    width:100%;
+    max-width:340px;
+    background:var(--paper-card);
+    border-radius:var(--radius);
+    padding:30px 26px 26px;
+    box-shadow:0 1px 2px rgba(28,37,65,0.05), 0 12px 28px -16px rgba(28,37,65,0.35);
+  }
+  .receipt::before,
+  .receipt::after{
+    content:"";
+    position:absolute;
+    left:0; right:0;
+    height:14px;
+    background-image:radial-gradient(circle 6px, var(--paper) 6px, transparent 6.5px);
+    background-size:22px 22px;
+    background-position:4px center;
+    background-repeat:repeat-x;
+  }
+  .receipt::before{top:-7px;}
+  .receipt::after{bottom:-7px;}
+
+  .receipt-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 4px;
+  }
+  .receipt-emi{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:38px;
+    letter-spacing:-0.01em;
+    margin:0;
+    color:var(--ink);
+  }
+  .receipt-emi span{font-variant-numeric:tabular-nums;}
+  .receipt-emi small{font-size:16px; font-weight:500; color:var(--ink-soft);}
+
+  .receipt-divider{
+    border-top:1.5px dashed var(--line);
+    margin:20px 0 16px;
+  }
+
+  .receipt-rows{display:flex; flex-direction:column; gap:10px; margin-bottom:20px;}
+  .receipt-row{
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .receipt-row span:last-child{color:var(--ink); font-weight:500; font-variant-numeric:tabular-nums;}
+  .receipt-row.total{
+    border-top:1px solid var(--line);
+    padding-top:10px;
+    font-size:14px;
+  }
+  .receipt-row.total span{color:var(--ink); font-weight:600;}
+
+  .split-bar{
+    display:flex;
+    width:100%;
+    height:10px;
+    border-radius:999px;
+    overflow:hidden;
+    background:var(--line);
+    margin-bottom:12px;
+  }
+  .split-principal{background:var(--teal); transition:width .25s ease;}
+  .split-interest{background:var(--rust); transition:width .25s ease;}
+
+  .split-legend{
+    display:flex;
+    gap:18px;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .split-legend span{display:flex; align-items:center; gap:6px;}
+  .dot{width:8px;height:8px;border-radius:50%; display:inline-block;}
+  .principal-dot{background:var(--teal);}
+  .interest-dot{background:var(--rust);}
+
+  /* Footer */
+  .footer{
+    margin-top:56px;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+    font-size:13px;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+  .footer-name{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(26px, 4vw, 34px);
+    color:var(--ink);
+    letter-spacing:-0.01em;
+    margin:0 0 6px;
+  }
+  .footer a{text-decoration:underline; text-underline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">₹</span>
+      <span class="brand-name">Loan<em>Ledger</em></span>
+    </div>
+    <a class="dh-button" href="https://digitalheroesco.com" target="_blank" rel="noopener">Built for Digital Heroes</a>
+  </header>
+
+  <main class="layout">
+
+    <section class="panel form-panel">
+      <p class="eyebrow">EMI Calculator</p>
+      <h1>Work out your monthly loan payment in seconds.</h1>
+      <p class="sub">Enter your loan amount, interest rate and tenure. The receipt on the right updates instantly as you type.</p>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="amountRange">Loan amount</label>
+          <span class="field-value">₹<span id="amountVal">5,00,000</span></span>
+        </div>
+        <input type="range" id="amountRange" min="10000" max="10000000" step="10000" value="500000">
+        <input type="number" id="amountNum" min="1000" step="1000" value="500000">
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="rateRange">Interest rate (per year)</label>
+          <span class="field-value"><span id="rateVal">9.5</span>%</span>
+        </div>
+        <input type="range" id="rateRange" min="1" max="24" step="0.1" value="9.5">
+        <input type="number" id="rateNum" min="0.1" max="36" step="0.1" value="9.5">
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="tenureRange">Loan tenure</label>
+          <span class="field-value"><span id="tenureVal">5</span> years</span>
+        </div>
+        <input type="range" id="tenureRange" min="1" max="30" step="1" value="5">
+        <input type="number" id="tenureNum" min="1" max="30" step="1" value="5">
+      </div>
+    </section>
+
+    <section class="panel receipt-panel">
+      <div class="receipt">
+        <p class="receipt-label">Monthly EMI</p>
+        <p class="receipt-emi">₹<span id="emiVal">0</span></p>
+
+        <div class="receipt-divider"></div>
+
+        <div class="receipt-rows">
+          <div class="receipt-row"><span>Principal amount</span><span id="principalVal">₹0</span></div>
+          <div class="receipt-row"><span>Total interest</span><span id="interestVal">₹0</span></div>
+          <div class="receipt-row total"><span>Total payment</span><span id="totalVal">₹0</span></div>
+        </div>
+
+        <div class="split-bar">
+          <div class="split-principal" id="splitPrincipal" style="width:50%"></div>
+          <div class="split-interest" id="splitInterest" style="width:50%"></div>
+        </div>
+        <div class="split-legend">
+          <span><i class="dot principal-dot"></i>Principal</span>
+          <span><i class="dot interest-dot"></i>Interest</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p class="footer-name">Shruti Khanduja</p>
+    <p>Built this tool · <a href="mailto:shruti.khanduja2021@gmail.com">shruti.khanduja2021@gmail.com</a></p>
+  </footer>
+
+</div>
+
+<script>
+  const amountRange = document.getElementById('amountRange');
+  const amountNum   = document.getElementById('amountNum');
+  const rateRange   = document.getElementById('rateRange');
+  const rateNum     = document.getElementById('rateNum');
+  const tenureRange = document.getElementById('tenureRange');
+  const tenureNum   = document.getElementById('tenureNum');
+
+  const amountVal = document.getElementById('amountVal');
+  const rateVal   = document.getElementById('rateVal');
+  const tenureVal = document.getElementById('tenureVal');
+
+  const emiVal       = document.getElementById('emiVal');
+  const principalVal = document.getElementById('principalVal');
+  const interestVal  = document.getElementById('interestVal');
+  const totalVal     = document.getElementById('totalVal');
+  const splitPrincipal = document.getElementById('splitPrincipal');
+  const splitInterest  = document.getElementById('splitInterest');
+
+  function inr(num){
+    return Math.round(num).toLocaleString('en-IN');
+  }
+
+  function syncPair(rangeEl, numEl){
+    rangeEl.addEventListener('input', () => { numEl.value = rangeEl.value; calculate(); });
+    numEl.addEventListener('input', () => {
+      let v = parseFloat(numEl.value);
+      if(isNaN(v)) return;
+      v = Math.min(Math.max(v, parseFloat(rangeEl.min)), parseFloat(rangeEl.max));
+      rangeEl.value = v;
+      calculate();
+    });
+  }
+
+  syncPair(amountRange, amountNum);
+  syncPair(rateRange, rateNum);
+  syncPair(tenureRange, tenureNum);
+
+  function calculate(){
+    const P = parseFloat(amountNum.value) || 0;
+    const annualRate = parseFloat(rateNum.value) || 0;
+    const years = parseFloat(tenureNum.value) || 1;
+    const n = years * 12;
+    const r = annualRate / 12 / 100;
+
+    let emi;
+    if (r === 0) {
+      emi = P / n;
+    } else {
+      emi = P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+    }
+
+    const totalPayment = emi * n;
+    const totalInterest = totalPayment - P;
+
+    amountVal.textContent = inr(P);
+    rateVal.textContent = annualRate.toFixed(1);
+    tenureVal.textContent = years;
+
+    emiVal.textContent = inr(emi);
+    principalVal.textContent = '₹' + inr(P);
+    interestVal.textContent = '₹' + inr(totalInterest);
+    totalVal.textContent = '₹' + inr(totalPayment);
+
+    const principalPct = totalPayment > 0 ? (P / totalPayment) * 100 : 50;
+    const interestPct = 100 - principalPct;
+    splitPrincipal.style.width = principalPct + '%';
+    splitInterest.style.width = interestPct + '%';
+  }
+
+  calculate();
+</script>
+
+</body>
+</html>
